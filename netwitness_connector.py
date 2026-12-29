@@ -31,7 +31,6 @@ import requests
 # Local imports
 import netwitness_consts as consts
 
-
 error_resp_dict = {
     consts.NETWITNESS_REST_RESP_BAD_REQUEST: consts.NETWITNESS_REST_RESP_BAD_REQUEST_MSG,
     consts.NETWITNESS_REST_RESP_UNAUTHORIZED: consts.NETWITNESS_REST_RESP_UNAUTHORIZED_MSG,
