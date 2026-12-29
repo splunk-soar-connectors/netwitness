@@ -116,7 +116,15 @@ class NetWitnessConnector(phantom.BaseConnector):
 
         return error_text
 
-    def _make_rest_call(self, action_result, endpoint=None, data=None, method="get", files=None, timeout=consts.NETWITNESS_DEFAULT_REST_TIMEOUT):
+    def _make_rest_call(
+        self,
+        action_result,
+        endpoint=None,
+        data=None,
+        method="get",
+        files=None,
+        timeout=consts.NETWITNESS_DEFAULT_REST_TIMEOUT,
+    ):
         """Function that makes the REST call to the device. It's a generic function that can be called from various
         action handlers.
 
@@ -136,16 +144,27 @@ class NetWitnessConnector(phantom.BaseConnector):
 
         # Make the call
         try:
-            kwargs = {"auth": (self._api_username, self._api_password), "data": data, "verify": self._verify, "files": files}
-            rest_resp = requests.request(method, api_url, **kwargs)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            kwargs = {
+                "auth": (self._api_username, self._api_password),
+                "data": data,
+                "verify": self._verify,
+                "files": files,
+            }
+            rest_resp = requests.request(
+                method, api_url, **kwargs
+            )  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
         except Timeout:
             return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_TIMEOUT), None
         except Exception as e:
             if "Connection timed out" in str(e):
                 self.error_print(consts.NETWITNESS_ERR_TIMEOUT, e)
-                return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_TIMEOUT), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.NETWITNESS_ERR_TIMEOUT
+                ), None
             self.error_print(consts.NETWITNESS_ERR_SERVER_CONNECTION, e)
-            return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_SERVER_CONNECTION, e), None
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.NETWITNESS_ERR_SERVER_CONNECTION, e
+            ), None
         finally:
             signal.alarm(0)
 
@@ -157,7 +176,9 @@ class NetWitnessConnector(phantom.BaseConnector):
 
         if rest_resp.status_code in error_resp_dict:
             self.debug_print(
-                consts.NETWITNESS_ERR_FROM_SERVER.format(status=rest_resp.status_code, detail=error_resp_dict[rest_resp.status_code])
+                consts.NETWITNESS_ERR_FROM_SERVER.format(
+                    status=rest_resp.status_code, detail=error_resp_dict[rest_resp.status_code]
+                )
             )
             return (
                 action_result.set_status(
@@ -195,7 +216,9 @@ class NetWitnessConnector(phantom.BaseConnector):
         self.save_progress(f"Configured URL: {self._base_url}")
 
         rest_ret_val, _ = self._make_rest_call(
-            action_result, endpoint=consts.NETWITNESS_ENDPOINT_GET_CAP, timeout=consts.NETWITNESS_DEFAULT_TEST_TIMEOUT
+            action_result,
+            endpoint=consts.NETWITNESS_ENDPOINT_GET_CAP,
+            timeout=consts.NETWITNESS_DEFAULT_TEST_TIMEOUT,
         )
 
         if phantom.is_fail(rest_ret_val):
@@ -205,9 +228,13 @@ class NetWitnessConnector(phantom.BaseConnector):
 
         self.save_progress(consts.NETWITNESS_TEST_CONNECTIVITY_PASS)
 
-        return action_result.set_status(phantom.APP_SUCCESS, consts.NETWITNESS_TEST_CONNECTIVITY_PASS)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.NETWITNESS_TEST_CONNECTIVITY_PASS
+        )
 
-    def _move_file_to_vault(self, container_id, file_size, type_str, local_file_path, action_result):
+    def _move_file_to_vault(
+        self, container_id, file_size, type_str, local_file_path, action_result
+    ):
         """Moves the downloaded file to vault.
 
         :param container_id: ID of the container in which we need to add vault file
@@ -238,11 +265,16 @@ class NetWitnessConnector(phantom.BaseConnector):
         # Adding file to vault
         try:
             success, message, vault_id = ph_rules.vault_add(
-                file_location=local_file_path, container=container_id, file_name=file_name, metadata=vault_details
+                file_location=local_file_path,
+                container=container_id,
+                file_name=file_name,
+                metadata=vault_details,
             )
         except Exception as e:
             msg = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg)
+            )
 
         # Updating report data with vault details
         if success:
@@ -291,7 +323,9 @@ class NetWitnessConnector(phantom.BaseConnector):
         time1 = param.get(consts.NETWITNESS_JSON_START_TIME)
         filename = param.get(consts.NETWITNESS_JSON_FILE_NAME)
         if filename and (filename in {".", ".."} or "/" in filename or "\\" in filename):
-            return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_UNSAFE_FILE_NAME)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.NETWITNESS_ERR_UNSAFE_FILE_NAME
+            )
         session_id = param.get(consts.NETWITNESS_JSON_SESSION_ID)
 
         # Need either a session ID, or a complete timeframe
@@ -319,7 +353,9 @@ class NetWitnessConnector(phantom.BaseConnector):
                     datetime.strptime(time1, "%Y-%m-%d %H:%M:%S")
                     datetime.strptime(time2, "%Y-%m-%d %H:%M:%S")
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_INVALID_PARAM.format(message=e))
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.NETWITNESS_INVALID_PARAM.format(message=e)
+                    )
 
                 query += f' && time="{time1}"-"{time2}"'
 
@@ -334,10 +370,14 @@ class NetWitnessConnector(phantom.BaseConnector):
                 datetime.strptime(time1, "%Y-%m-%d %H:%M:%S")
                 datetime.strptime(time2, "%Y-%m-%d %H:%M:%S")
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_INVALID_PARAM.format(message=e))
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.NETWITNESS_INVALID_PARAM.format(message=e)
+                )
 
             if time1 > time2:
-                return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_REVERSE_TIMES)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.NETWITNESS_ERR_REVERSE_TIMES
+                )
 
             # Prepare request body
             data = {"time1": time1, "time2": time2}
@@ -352,7 +392,9 @@ class NetWitnessConnector(phantom.BaseConnector):
         # Set the cap type in the request body
         data["render"] = consts.NETWITNESS_CAP_TYPE_DICT[cap_type]
 
-        rest_ret_val, resp = self._make_rest_call(action_result, endpoint=consts.NETWITNESS_ENDPOINT_GET_CAP, data=data)
+        rest_ret_val, resp = self._make_rest_call(
+            action_result, endpoint=consts.NETWITNESS_ENDPOINT_GET_CAP, data=data
+        )
 
         # Something went wrong with the request
         if phantom.is_fail(rest_ret_val):
@@ -360,7 +402,10 @@ class NetWitnessConnector(phantom.BaseConnector):
 
         # Check content-type of response
         content_type = resp.headers["content-type"]
-        if content_type.find("application/octet-stream") != -1 or content_type.find("application/json") != -1:
+        if (
+            content_type.find("application/octet-stream") != -1
+            or content_type.find("application/json") != -1
+        ):
             rest_resp = resp.content
         else:
             return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_GET_PCAPS_FAIL)
@@ -387,7 +432,9 @@ class NetWitnessConnector(phantom.BaseConnector):
             _, _, vault_meta_info = ph_rules.vault_info(container_id=container_id)
         except Exception as e:
             msg = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg)
+            )
 
         # Iterate through each vault item in the container and compare name and size of file
         for vault in vault_meta_info:
@@ -406,7 +453,11 @@ class NetWitnessConnector(phantom.BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS)
 
         return_val = self._move_file_to_vault(
-            container_id, os.path.getsize(file_path), consts.NETWITNESS_FILE_TYPE_DICT[cap_type], file_path, action_result
+            container_id,
+            os.path.getsize(file_path),
+            consts.NETWITNESS_FILE_TYPE_DICT[cap_type],
+            file_path,
+            action_result,
         )
         shutil.rmtree(temp_dir)
 
@@ -435,12 +486,16 @@ class NetWitnessConnector(phantom.BaseConnector):
         try:
             success, message, vault_meta_info = ph_rules.vault_info(vault_id=vault_id)
             if not success:
-                return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(message))
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(message)
+                )
             file_info = next(iter(vault_meta_info))
             file_path = file_info.get("path")
         except Exception as e:
             msg = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.NETWITNESS_ERR_VAULT_INFO.format(msg)
+            )
 
         if not file_path:
             return action_result.set_status(phantom.APP_ERROR, consts.NETWITNESS_ERR_NOT_IN_VAULT)
@@ -448,7 +503,12 @@ class NetWitnessConnector(phantom.BaseConnector):
         upfile = open(file_path, "rb")
         endpoint = "/decoder/parsers/upload"
 
-        ret_val, _ = self._make_rest_call(action_result, endpoint=endpoint, files={"file": (file_info["name"], upfile)}, method="post")
+        ret_val, _ = self._make_rest_call(
+            action_result,
+            endpoint=endpoint,
+            files={"file": (file_info["name"], upfile)},
+            method="post",
+        )
 
         if not ret_val:
             return ret_val
