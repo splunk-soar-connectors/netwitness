@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: RSA <br>
 Product Name: NetWitness Logs and Packets <br>
-Minimum Product Version: 6.2.2
+Minimum Product Version: 7.0.0
 
 This app supports investigative actions to collect log and packet captures from RSA NetWitness Logs and Packets
 
