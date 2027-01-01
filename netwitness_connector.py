@@ -1,4 +1,4 @@
-# File: netwitness_connector.py
+# This source file is netwitness_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
@@ -555,9 +555,6 @@ class NetWitnessConnector(phantom.BaseConnector):
 
 
 if __name__ == "__main__":
-    # import pudb
-    # pudb.set_trace()
-
     if len(sys.argv) < 2:
         print("No test json specified as input")
         sys.exit(0)
